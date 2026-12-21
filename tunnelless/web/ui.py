@@ -319,7 +319,7 @@ def _pages(core: App) -> None:
                         msg.text = t(st)
                         msg.classes(replace="text-[13px] " + ("text-negative" if "failed" in st else "text-positive"))
                     except ValueError as e:
-                        msg.text = str(e)
+                        msg.text = t(str(e))
                         msg.classes(replace="text-[13px] text-negative")
                 ui.button(t("Save"), on_click=save).props("no-caps unelevated")
                 msg.move(target_index=-1)  # message to the right of the button
@@ -1374,7 +1374,7 @@ class CameraGenerator:
         controls target or the zoom: they are read with one line of JS."""
         try:
             cam = await self.scene.get_camera()
-            t, zoom = await ui.run_javascript(
+            tgt, zoom = await ui.run_javascript(
                 f"const s=getElement({self.scene.id});return [s.controls.target.toArray(), s.camera.zoom||1]", timeout=3)
         except Exception as e:  # noqa: BLE001
             ui.notify(t("Could not read the camera: {error}").format(error=e), type="negative")
@@ -1386,10 +1386,10 @@ class CameraGenerator:
         if self.proj == "orthographic":
             fh = self.size / zoom
         else:
-            dist = math.sqrt(sum((pos[i] - t[i]) ** 2 for i in range(3)))
+            dist = math.sqrt(sum((pos[i] - tgt[i]) ** 2 for i in range(3)))
             fh = 2 * dist * math.tan(math.radians(15))
         return {"projection": self.proj, "position": [round(x / 1000, 5) for x in pos],
-                "target": [round(x / 1000, 5) for x in t], "up_vector": [round(x, 5) for x in up],
+                "target": [round(x / 1000, 5) for x in tgt], "up_vector": [round(x, 5) for x in up],
                 "field": [round(fh * aspect / 1000, 5), round(fh / 1000, 5)], "resolution": c["resolution"]}
 
     async def save_new(self):
@@ -1397,6 +1397,9 @@ class CameraGenerator:
         if not v:
             return
         name = (self.newname.value or "").strip() or f"cam_{len(self.cams) + 1}"
+        if not NAME_RE.match(name):  # it becomes post/<scene>/<name>.png
+            ui.notify(t("invalid camera name (letters, digits, _ . -)"), type="negative")
+            return
         self.cams = [c for c in self.cams if c["name"] != name] + [{"name": name, **v}]
         self.newname.value = ""
         self.set_inputs(v["position"], v["target"], v["up_vector"], v["field"], v["resolution"])

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 
 from .fluent_utils import FluentSetupError, object_names, safe_set, write_fresh
@@ -41,11 +42,23 @@ def set_first(obj, paths: list[tuple[str, ...]], value, what: str):
     raise FluentSetupError(f"{what} = {value!r}: no path worked ({'; '.join(errors)})")
 
 
+# Camera names become file names (post/<scene>/<camera>.png): same rule as run names, so a
+# ':' or '/' cannot make the post stage fail on Windows after hours of solve.
+CAMERA_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+
+
+def check_camera_names(cams: list[dict]) -> None:
+    bad = [str(c.get("name")) for c in cams if not CAMERA_NAME_RE.match(str(c.get("name") or ""))]
+    if bad:
+        raise ValueError(f"invalid camera names (letters, digits, _ . -): {bad}")
+
+
 def load_cameras(path: str | Path, which="all") -> list[dict]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("units", "m") != "m":
         raise ValueError(f"{path}: cameras must be in m (export from the viewer with units m)")
     cams = data["cameras"]
+    check_camera_names(cams)
     if which != "all":
         by = {c["name"]: c for c in cams}
         missing = [w for w in which if w not in by]
@@ -307,6 +320,8 @@ def run_post(solver, post: dict, cameras: list[dict], zmap: dict[str, list[str]]
     if post.get("mesh_quality"):
         quality_histogram(solver, post["mesh_quality"], out_dir / "mesh_quality")
     setup_picture(solver, post)
+    pic = solver.settings.results.graphics.picture
+    default_res = current_res = [int(v) for v in post.get("resolution", [1920, 1080])]
     views = solver.settings.results.graphics.views
     builder = SceneBuilder(solver, zmap, post)
     images = []
@@ -328,6 +343,11 @@ def run_post(solver, post: dict, cameras: list[dict], zmap: dict[str, list[str]]
         (out_dir / sname).mkdir(parents=True, exist_ok=True)
         for cam in cameras:
             apply_camera(solver, cam)
+            res = [int(v) for v in (cam.get("resolution") or default_res)]
+            if res != current_res:  # resolution of the camera (generator), else post.yaml
+                safe_set(pic.x_resolution, res[0], "picture.x_resolution")
+                safe_set(pic.y_resolution, res[1], "picture.y_resolution")
+                current_res = res
             png = out_dir / sname / f"{cam['name']}.png"
             write_fresh(lambda f: _save_picture(solver, f), png)
             images.append(png)

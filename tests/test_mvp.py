@@ -329,3 +329,66 @@ def test_logo_slot(tmp_path, monkeypatch):
     (tmp_path / "README.md").write_text("x")
     assert c.get("/assets/logo.svg").status_code == 200
     assert c.get("/assets/README.md").status_code == 404
+
+
+def test_camera_names_validated(steps, tmp_path):
+    from fastapi import HTTPException
+
+    from tunnelless.post import check_camera_names
+    from tunnelless.web.app import App
+
+    check_camera_names([{"name": "iso_1"}, {"name": "bottom.v2"}])
+    for bad in ("a:b", "a/b", "", " x", "x?"):
+        with pytest.raises(ValueError):
+            check_camera_names([{"name": bad}])
+    core = App(tmp_path / "runs")
+    rep = core.analyze_step(steps[0])
+    cam = dict(core.gui_config()["cameras"]["cameras"][0], name="iso:1")
+    with pytest.raises(HTTPException) as e:
+        core.create_run({"sha": rep["sha256"], "name": "camtest", "project": "T",
+                         "cameras_custom": {"cameras": [cam]}, "cameras": ["iso:1"]})
+    assert e.value.status_code == 400 and "camera" in e.value.detail
+
+
+def test_settings_tools_locked(tmp_path):
+    import shutil
+
+    from tunnelless.web.app import App
+
+    cfg = tmp_path / "config"
+    shutil.copytree(Path(__file__).resolve().parent.parent / "config", cfg,
+                    ignore=shutil.ignore_patterns("users.json", "secret.key", "*.bak"))
+    core = App(tmp_path / "runs", cfg)
+    text = core.settings()["case"]
+    with pytest.raises(ValueError, match="tools"):
+        core.save_settings("case", text.replace("SpaceClaim.exe", "evil.exe"))
+    assert "SpaceClaim.exe" in (cfg / "case.yaml").read_text(encoding="utf-8")
+    assert core.save_settings("case", text.replace("iterations: 500", "iterations: 400")).startswith("saved")
+
+
+def test_worker_cleans_fluent_after_abnormal_exit(steps, tmp_path, monkeypatch):
+    import sys
+
+    from tunnelless import worker as W
+
+    cfg = Config.load()
+    run = Run.create(tmp_path / "runs", "T", steps[0], cfg, run_id="crash")
+    assert run.meta["case"]["velocity"] == cfg.case["flow"]["velocity"]   # CLI runs carry it too
+    run.meta.update(status="queued", queued="2026-01-01T00:00:00")
+    run.save()
+    (run.folder / "solve").mkdir()
+    (run.folder / "solve" / "cleanup-fluent-host-1.sh").write_text("touch cleaned\n")
+    w = W.Worker(tmp_path / "runs", poll=0.1)
+    monkeypatch.setattr(w, "command", lambda r: [sys.executable, "-c", "import os; os._exit(3)"])
+    w.loop(once=True)
+    r = Run(run.folder)
+    assert r.meta["status"] == "failed:start" and "code 3" in r.meta["error"]
+    assert (run.folder / "solve" / "cleaned").exists()
+    assert not (run.folder / "solve" / "cleanup-fluent-host-1.sh").exists()
+
+    # the subprocess cannot even start: the run fails, the worker goes on
+    r.meta.update(status="queued")
+    r.save()
+    monkeypatch.setattr(w, "command", lambda r: [str(tmp_path / "missing.exe")])
+    w.loop(once=True)
+    assert Run(run.folder).meta["status"] == "failed:start"

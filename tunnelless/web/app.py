@@ -31,6 +31,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 
 from ..config import CONFIG_DIR, Config, deep_update, load_yaml
 from ..monitor import iteration, monitor, tail
+from ..post import check_camera_names
 from ..run import STAGES, Run, is_active, list_runs, load_run, now
 from ..validate import analyze, assignment_json, sha256_file, write_cache
 from ..worker import CANCEL, heartbeat_alive
@@ -154,6 +155,10 @@ class App:
         except Exception as e:  # noqa: BLE001
             raise ValueError(f"invalid YAML: {e}") from e
         p = self.config_dir / f"{name}.yaml"
+        # tools.* are executables the worker launches (SpaceClaim, Ansys root): editable from
+        # the web they would let any GUI user run any program on the PC. Only on the PC.
+        if name == "case" and data.get("tools") != (load_yaml(p).get("tools")):
+            raise ValueError("the tools section can only be changed on the PC (case.yaml), not from the GUI")
         if p.read_text(encoding="utf-8") == text:
             return "no changes"
         shutil.copyfile(p, p.with_suffix(".yaml.bak"))
@@ -317,6 +322,10 @@ class App:
         cams_on = req.get("cameras")
         cfg = Config(cfg.case, cfg.naming, post, cfg.config_dir)
         all_cams = cams_custom["cameras"] if cams_custom else json.loads(cfg.cameras_path().read_text("utf-8"))["cameras"]
+        try:
+            check_camera_names(all_cams)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
         names = [c["name"] for c in all_cams]
         if cams_on is not None:
             bad = [c for c in cams_on if c not in names]
@@ -495,7 +504,6 @@ def create_app(runs_dir: str | Path = "runs", config_dir: str | Path | None = No
 
     @api.get("/assets/{name}")
     def asset(name: str):
-        logo = logo_file()
         if name not in ASSET_FILES or not (ASSETS / name).exists():  # only the logos
             raise HTTPException(404)
         return FileResponse(ASSETS / name, headers={"Cache-Control": "public, max-age=3600"})

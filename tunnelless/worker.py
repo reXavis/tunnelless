@@ -206,7 +206,14 @@ class Worker:
             out.write(f"\n===== {now()} {' '.join(self.command(run))}\n")
             out.flush()
             env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
-            proc = subprocess.Popen(self.command(run), stdout=out, stderr=subprocess.STDOUT, env=env, **kw)
+            try:
+                proc = subprocess.Popen(self.command(run), stdout=out, stderr=subprocess.STDOUT, env=env, **kw)
+            except OSError as e:  # e.g. python.exe not found: the run fails, the worker goes on
+                log.exception("Could not start the subprocess of %s", run.folder.name)
+                run.meta.update(status="failed:start", error=f"could not start the subprocess: {e}", ended=now())
+                run.save()
+                self.current = None
+                return
             cancelled = False
             try:
                 while proc.poll() is None:
@@ -242,9 +249,15 @@ class Worker:
                 run.meta["stages"][stage].update(status="cancelled", ended=now())
             run.meta["status"] = "cancelled"
             (run.folder / CANCEL).unlink(missing_ok=True)
-        elif proc.returncode != 0 and not st.startswith("failed"):
-            run.meta["status"] = f"failed:{st.split(':', 1)[-1] if ':' in st else 'start'}"
-            run.meta["error"] = f"the subprocess exited with code {proc.returncode} (see worker_stdout.log)"
+        else:
+            if proc.returncode != 0:
+                # A Python exception closes Fluent in pipeline.py (finally: exit()). If the
+                # subprocess died without one (killed, segfault, out of memory) Fluent is left
+                # running and the next run would start next to it: its cleanup scripts kill it.
+                run_fluent_cleanup(run.folder)
+            if proc.returncode != 0 and not st.startswith("failed"):
+                run.meta["status"] = f"failed:{st.split(':', 1)[-1] if ':' in st else 'start'}"
+                run.meta["error"] = f"the subprocess exited with code {proc.returncode} (see worker_stdout.log)"
         run.meta["ended"] = now()
         run.save()
         log.info("%s -> %s", run.folder.name, run.meta["status"])

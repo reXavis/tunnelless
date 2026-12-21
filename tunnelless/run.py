@@ -93,6 +93,9 @@ class Run:
             "status": "pending",
             "stages": {s: {"status": "pending"} for s in STAGES},
             "results": {},
+            # used by the GUI monitor (coefficients) and the run list (iterations)
+            "case": {"velocity": config.case["flow"]["velocity"], "density": config.case["flow"]["density"],
+                     "iterations": config.case["solver"]["iterations"]},
         }
         run.meta.update(extra or {})
         run.save()

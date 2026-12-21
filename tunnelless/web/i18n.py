@@ -334,6 +334,16 @@ _T: dict[str, tuple[str, str, str, str]] = {
         "nom ou projet invalide (lettres, chiffres, _ . -)",
         "ungültiger Name oder Projekt (Buchstaben, Ziffern, _ . -)",
         "nome ou projeto inválido (letras, números, _ . -)"),
+    "invalid camera name (letters, digits, _ . -)": (
+        "nombre de cámara no válido (letras, números, _ . -)",
+        "nom de caméra invalide (lettres, chiffres, _ . -)",
+        "ungültiger Kameraname (Buchstaben, Ziffern, _ . -)",
+        "nome de câmara inválido (letras, números, _ . -)"),
+    "the tools section can only be changed on the PC (case.yaml), not from the GUI": (
+        "la sección tools solo se puede cambiar en el PC (case.yaml), no desde la GUI",
+        "la section tools ne peut être modifiée que sur le PC (case.yaml), pas depuis la GUI",
+        "der Abschnitt tools kann nur am PC (case.yaml) geändert werden, nicht in der GUI",
+        "a secção tools só pode ser alterada no PC (case.yaml), não na GUI"),
     "STEP not validated": ("STEP no validado", "STEP non validé", "STEP nicht validiert", "STEP não validado"),
     "the geometry has naming errors: fix them in SolidWorks": (
         "la geometría tiene errores de nombres: corrige en SolidWorks",
