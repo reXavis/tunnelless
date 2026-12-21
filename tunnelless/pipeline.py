@@ -6,6 +6,7 @@ import json
 import logging
 from pathlib import Path
 
+from .fluent_utils import close_fluent
 from .monitor import TRANSCRIPT
 from .run import STAGES, Run
 from .yplus import YPLUS_FILE
@@ -65,7 +66,7 @@ def stage_mesh(run: Run):
         run_mesh(meshing, mesh_geometry_file(run.folder / "geometry"), run.plan(), cfg.case,
                  workdir / "mesh.msh.h5")
     finally:
-        meshing.exit()
+        close_fluent(meshing)
 
 
 def stage_solve(run: Run):
@@ -82,7 +83,7 @@ def stage_solve(run: Run):
         (workdir / "zone_map.json").write_text(json.dumps(zmap, indent=1), encoding="utf-8")
         _yplus_safe(solver, plan, zmap, workdir / YPLUS_FILE)
     finally:
-        solver.exit()
+        close_fluent(solver)
 
 
 def _start_transcript(solver, path) -> None:
@@ -125,7 +126,7 @@ def ensure_yplus(run: Run, cfg) -> dict | None:
             plan = run.plan()
             _yplus_safe(solver, plan, zone_map(solver, plan), out)
         finally:
-            solver.exit()
+            close_fluent(solver)
     return read_yplus(out)
 
 
@@ -149,7 +150,7 @@ def stage_post(run: Run, scenes: list[str] | None = None, cameras=None):
         imgs = run_post(solver, cfg.post, cams, zmap, workdir, scenes, case=cfg.case)
         log.info("%d images", len(imgs))
     finally:
-        solver.exit()
+        close_fluent(solver)
 
 
 def stage_results(run: Run):

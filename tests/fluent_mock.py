@@ -124,7 +124,7 @@ class FakeSolver:
         self.log: list = []
         self.settings = Node(S.root, "", self)
 
-    def exit(self):
+    def exit(self, **kwargs):
         pass
 
 
@@ -219,5 +219,5 @@ class FakeMeshing:
         self.workflow = FakeWorkflow()
         self.tui = _Tui(self.workflow.log)
 
-    def exit(self):
+    def exit(self, **kwargs):
         pass

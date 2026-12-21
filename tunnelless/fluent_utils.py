@@ -56,6 +56,45 @@ def apply_ansys_root(case: dict) -> None:
     log.info("AWP_ROOT%s = %s", ver, root)
 
 
+def close_fluent(session, wait: float = 120) -> None:
+    """Closes a Fluent session and makes sure its processes are gone.
+
+    session.exit() with PyFluent's defaults sends the exit request, swallows any error and
+    returns without checking. On 21 Dec 2026 (E_V2) the solve session (8 fl_mpi, ~35 GB)
+    survived its exit() and stayed alive while post launched another Fluent: out of RAM,
+    the PC paged and the web stopped responding. Here we wait for the host and cortex
+    processes to finish and, if they do not, PyFluent forces the exit (cleanup script)."""
+    pids = []
+    try:
+        props = session._fluent_connection.connection_properties
+        pids = [p for p in (props.fluent_host_pid, props.cortex_pid) if p]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        session.exit(timeout=60, timeout_force=True, wait=wait)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Fluent exit failed (%s); forcing it", e)
+        try:
+            session.force_exit()
+        except Exception as e2:  # noqa: BLE001
+            log.error("Fluent force exit failed: %s", e2)
+    alive = [p for p in pids if _pid_alive(p)]
+    if alive:
+        log.error("Fluent processes still alive after exit: %s", alive)
+    else:
+        log.info("Fluent closed")
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        import psutil
+        return psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+    except ImportError:
+        return False
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _allowed(obj):
     try:
         return obj.allowed_values()
