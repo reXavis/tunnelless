@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+# runs/: the results and cases of every run stay on the compute PC, never in the repo
+runs/
+*.STEP
+*.step
+*.stp
+*.scdocx
+*.scdoc
+*.msh.h5
+*.cas.h5
+*.dat.h5
+*.trn
+fluent-*.bat
+cleanup-fluent-*
+config/*.bak
+config/users.json
+config/secret.key
+config/*.tmp
+.nicegui/
+logs/
+
+# PyFluent watchdog error log (left in the cwd when its watchdog fails)
+pyfluent_watchdog.err

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tunnelless"
+version = "0.1.0"
+description = "Automated CFD simulations of a half FSAE car with Ansys Fluent (scripts, worker and web GUI)"
+requires-python = ">=3.11,<3.14"
+license = {text = "GPL-3.0-or-later"}
+dependencies = [
+  "ansys-fluent-core==0.40.2",   # PyFluent; 0.40 supports Fluent 2025 R2 SP03+
+  "cadquery-ocp>=7.8",           # OpenCascade: STEP reading (names, bbox, A_ref)
+  "shapely>=2.0",                # union of the frontal projection for A_ref
+  "numpy>=1.24",
+  "pyyaml>=6.0",
+  "matplotlib>=3.7",
+  "nicegui==4.2.0",              # web GUI in Python (includes FastAPI and uvicorn)
+  "python-multipart>=0.0.9",     # login form
+  "psutil>=5.9",                 # worker: cancel by killing the process tree
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+tunnelless = "tunnelless.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tunnelless*"]
+
+[tool.setuptools.package-data]
+tunnelless = ["spaceclaim/sc_prep.py", "web/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

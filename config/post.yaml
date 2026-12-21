@@ -1,0 +1,91 @@
+# Post-processing scenes. Every scene is rendered with every camera of "cameras".
+# Images: runs/<run>/post/<scene>/<camera>.png
+#
+# Field and colormap names are those of Fluent 2025 R2. Before rendering, the script
+# checks that they exist and, if any fails, lists the available ones: if they change
+# between versions, fix them here without touching code.
+
+cameras_file: cameras/E_V1.json      # relative to config/
+cameras: all                         # or a list: [iso1, bottom, zoom3]
+resolution: [1920, 1080]
+# How Fluent is launched for the pictures:
+#   hidden  hidden window (works from a terminal; from the Windows service Fluent exits)
+#   null    no window, null graphics driver (-gu -driver null): to try from the service;
+#           verified from a terminal on 20 Dec 2026 (E_V2, 100 images); `null` with or
+#           without quotes. The stage fails if an image is missing
+graphics: hidden
+background: white                    # white | black
+car_color: light gray                # solid car color in E3/E4
+
+# Custom field functions created before the scenes. Fluent calculator syntax
+# (total_pressure, pressure, ...). {rho}, {U} and {p_ref} are replaced by the case.yaml
+# values (density, velocity, reference pressure = 0 Pa gauge).
+# Fluent 2025 R2 no longer ships the total pressure coefficient: it is defined here.
+custom_fields:
+  cpt: "(total_pressure - {p_ref}) / (0.5 * {rho} * {U} ^ 2)"
+
+# Mesh quality (post stage, with the case loaded): histogram of the field between min and max
+# with n divisions -> post/mesh_quality/histogram.png and .json (with the total cell count and
+# the cells below max).
+mesh_quality:
+  field: orthogonal-quality
+  histogram: [0.0, 0.2, 20]            # min, max, divisions
+
+# "car" in surfaces = every car selection (all those of naming.yaml).
+scenes:
+  E1_cp_oilflow:
+    mirror: true
+    layers:
+      - type: contour
+        field: pressure-coefficient
+        surfaces: car
+        range: [-2.0, 2.0]
+        colormap: diverging-cool-to-warm
+      - type: oil_flow
+        release_from: car
+        on: car
+        skip: 50
+        color: black
+
+  E2_yplus:
+    mirror: true
+    layers:
+      - type: contour
+        field: y-plus
+        surfaces: car
+        range: [0.0, 150.0]
+        colormap: sequential-inferno
+
+  E3_cpt0:
+    mirror: true
+    layers:
+      - type: solid
+        surfaces: car
+        color: light gray
+      - type: isosurface
+        field: cpt                     # custom field function (see custom_fields)
+        value: 0.0
+        color: blue
+
+  E4_qcrit:
+    mirror: false
+    layers:
+      - type: solid
+        surfaces: car
+        color: light gray
+      - type: isosurface
+        field: q-criterion             # in Fluent 25R2 this is the normalized one (dimensionless); the dimensional one is raw-q-criterion
+        value: 500.0
+        color_by: x-vorticity
+        range: [-500.0, 500.0]
+        colormap: diverging-cool-to-warm
+
+  E5_low_oq:
+    mirror: true
+    layers:
+      - type: solid
+        surfaces: car                  # color: car_color (grey by default)
+      - type: cells_below              # cells with field < value, as a volume surface
+        field: orthogonal-quality
+        value: 0.2
+        color: red

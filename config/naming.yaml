@@ -1,0 +1,72 @@
+# Naming rules: STEP (SolidWorks) -> named selection (Fluent zone) -> force group.
+#
+# Every STEP solid has two names:
+#   - component: name of the part/sub-assembly file (PRODUCT), e.g. "FSW_V1"
+#   - solid: name of the body (MANIFOLD_SOLID_BREP), e.g. "ROD_2", "W", "S_RAD"
+# The family is decided by the component prefix; within the family, the first rule whose
+# solid pattern matches decides the named selection.
+# The CAD names (prefixes, MORRO, PERCY...) come from SolidWorks: do not translate them.
+
+normalize:
+  # Prefixes SolidWorks adds to mirrored parts and that cannot be renamed ("Simetria" is
+  # the Spanish SolidWorks one). They are removed (case and accent insensitive) before
+  # looking for the family.
+  strip_prefixes: ["Simetria", "Symmetry", "Mirror"]
+
+# Component prefix -> family. Case-insensitive comparison.
+families:
+  FW_: fw     # front wing (both halves)
+  RW_: rw     # rear wing
+  FL_: fl     # floor
+  CH_: ch     # chassis (includes CH_Pieza1, CH_Pieza2, ...)
+  FSW_: fsw   # front suspension + wheel
+  RSW_: rsw   # rear suspension + wheel
+
+# If true, every ROD_n bar goes to its own selection (fsw_rod_2, ...) besides adding up in
+# its force group. If false, all the bars of a family go together.
+individual_rods: false
+
+# Rules per family. "solid" is a regular expression on the solid name (case-insensitive).
+# Without "solid", the rule matches any solid.
+# "wall": stationary (default) | rotating (wheel; axis and speed in case.yaml)
+#         | ground (wall moving in translation at the ground speed, e.g. RAD).
+# "individual": template used if individual_rods = true ({n} = bar number).
+rules:
+  fw:
+    - {selection: fw}
+  rw:
+    - {selection: rw}
+  fl:
+    - {selection: fl}
+  ch:
+    - {solid: '^MAIN_CH$', selection: ch_main}
+    - {solid: '^MORRO$', selection: ch_morro}
+    - {solid: '^PERCY_\d+$', selection: ch_percy}
+    - {solid: '^ROD_(?P<n>\d+)$', selection: ch_rods, individual: 'ch_rod_{n}'}
+    - {selection: ch_main}            # CH_Pieza1, CH_Pieza2, ... add up with the chassis
+  fsw:
+    - {solid: '^(S_)?W$', selection: fsw_w, wall: rotating}
+    - {solid: '^(S_)?RAD$', selection: fsw_rad, wall: ground}
+    - {solid: '^(S_)?ROD_(?P<n>\d+)$', selection: fsw_rods, individual: 'fsw_rod_{n}'}
+  rsw:
+    - {solid: '^(S_)?W$', selection: rsw_w, wall: rotating}
+    - {solid: '^(S_)?RAD$', selection: rsw_rad, wall: ground}
+    - {solid: '^(S_)?ROD_(?P<n>\d+)$', selection: rsw_rods, individual: 'rsw_rod_{n}'}
+
+# Force groups (Fluent reports). Every pattern (glob) is compared with the selections.
+# Requirement: every car selection falls into exactly one group, so the sum of the groups
+# is the total. Checked before meshing.
+# per_selection: true also creates one report per selection of the group
+# (useful with individual_rods: true).
+force_groups:
+  fw: {selections: [fw]}
+  rw: {selections: [rw]}
+  fl: {selections: [fl]}
+  ch_main: {selections: [ch_main]}
+  ch_morro: {selections: [ch_morro]}
+  ch_percy: {selections: [ch_percy]}
+  ch_rods: {selections: ['ch_rod*'], per_selection: false}
+  fsw_wheel: {selections: [fsw_w, fsw_rad]}
+  fsw_rods: {selections: ['fsw_rod*'], per_selection: false}
+  rsw_wheel: {selections: [rsw_w, rsw_rad]}
+  rsw_rods: {selections: ['rsw_rod*'], per_selection: false}

@@ -1,0 +1,100 @@
+# Case template: half car with symmetry plane y = 0, straight line, no yaw.
+# STEP axes: x towards the nose, y to the left, z up, ground at z = 0.
+# The flow goes towards -x (the car "moves" towards +x).
+# Lengths in mm unless another unit is given.
+
+case_name: half_car
+
+geometry:
+  step_units: mm
+  symmetry_plane_y: 0.0        # the side y >= 0 is kept
+
+# Domain and BOIs in multiples of L (car length = x_max - x_min of the global
+# bounding box of ALL the parts). Everything is measured from that bounding box:
+# front from x_max (nose), rear from x_min, side from y_max, top from z_max.
+# The ground is z_min (bottom face of RAD) and the symmetry y = 0.
+domain:
+  upstream: 3.0
+  downstream: 10.0
+  lateral: 1.0
+  top: 1.0
+
+boi:
+  near: {front: 0.1, rear: 0.1, lateral: 0.1, top: 0.1, size: 16.0}
+  wake: {front: 0.5, rear: 4.0, lateral: 0.2, top: 0.2, size: 32.0}
+  growth_rate: 1.2
+  # The BOIs extend this much below the ground and beyond the symmetry plane so their
+  # faces do not coincide with the domain faces (Fluent requires a BOI not to share
+  # topology with the model). Inside the domain the size field is the same as with the
+  # BOI cut.
+  overshoot: 5.0
+
+mesh:
+  surface: {min: 1.0, max: 64.0, curvature_normal_angle: 18.0, growth_rate: 1.2, cells_per_gap: 1}
+  # Local curvature per selection (glob patterns). The first match wins.
+  curvature:
+    - {selections: [fw, rw, fl], min: 1.0, max: 8.0}
+    - {selections: [ch_main, ch_morro, ch_percy], min: 8.0, max: 16.0}
+    - {selections: ['*rod*'], min: 1.0, max: 8.0}
+    - {selections: ['*_w'], min: 8.0, max: 16.0}
+    - {selections: ['*_rad'], min: 1.0, max: 4.0}
+  boundary_layer:
+    method: last-ratio
+    layers: 12
+    first_height: 1.65
+    transition_ratio: 0.272
+    # On every car surface (not on ground, top, side or symmetry).
+  volume: {fill: poly-hexcore, max: 64.0, min: 1.0}
+
+flow:
+  velocity: 15.0               # m/s, inlet at +x, towards -x
+  density: 1.225               # kg/m3 (Fluent default air)
+  viscosity: 1.7894e-05        # Pa s
+  turbulent_intensity: 0.01    # at the inlet; chosen without a specification (docs/status.md)
+  turbulent_viscosity_ratio: 10
+
+walls:
+  ground: {moving: true}                    # at the flow speed (flow.velocity), towards -x
+  slip: [top, side]                         # frictionless wall
+  wheels:
+    # omega: auto -> U/R with R measured from the wheel (W) in the STEP.
+    # Axis +y; the axle position is measured from the STEP (center in x, z = z_max - R).
+    omega: auto
+    axis_direction: [0.0, 1.0, 0.0]
+
+solver:
+  processes: 8
+  precision: single           # mesh and solver; in double 10 M cells do not fit in 32 GB
+  turbulence:
+    model: k-omega-sst
+    corner_flow_correction: true
+    production_limiter: true
+    # SST wall omega treatment: tabulated | correlation (Fluent 25R2 defaults to
+    # correlation; it is set explicitly here).
+    wall_omega_treatment: tabulated
+  pseudo_transient: true      # pressure-velocity coupling: Coupled (fixed in solve.py)
+  order: second
+  gradient: least-squares-cell-based
+  initialization: hybrid
+  iterations: 500
+  report_every: 1
+  # Autosave of the .dat during the solve (solve/autosave/), so the solve is not lost if it is
+  # interrupted. Deleted when it finishes well; kept if it fails or is cancelled. 0 = no autosave.
+  autosave_every: 100          # iterations
+  autosave_keep: 0             # 0 = keep all; N = only the N most recent
+
+results:
+  average_last: 100            # N iterations for the final value (mean)
+  moment_center: [0.0, 0.0, 0.0]   # mm, STEP origin (front axle at ground level)
+  wheelbase: 1540.0            # mm
+  yplus: true                  # mean (area-weighted) and max y+ per group and total; if solve/yplus.json is missing, results computes it in Fluent
+  # The reference area is the frontal projection of the full car (computed from the
+  # STEP). Fluent integrates half the car, so the coefficients carry a factor 2.
+
+tools:
+  fluent_version: "25.2"
+  # Ansys installation PyFluent uses (AWP_ROOT252). It must include Discovery/SpaceClaim:
+  # Fluent Meshing needs them only to import .scdocx (the pipeline imports .pmdb). Empty = AWP_ROOT252.
+  ansys_root: 'C:\Program Files\ANSYS Inc\v252'
+  spaceclaim_exe: 'C:\Program Files\ANSYS Inc\v252\scdm\SpaceClaim.exe'
+  spaceclaim_script_api: "V252"

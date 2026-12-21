@@ -1,0 +1,22 @@
+{"source":"E_V1.STEP","axes":"x nose, y left, z up, ground z=0","units":"m","cameras":[
+{"name":"bottom","projection":"orthographic","position":[-0.46269,-0.00595,-5.40814],"target":[-0.46269,0,0.5425],"up_vector":[0,-1,0.001],"field":[3.21335,1.80751],"resolution":[1920,1080]},
+{"name":"left","projection":"orthographic","position":[-0.46269,5.95064,0.5425],"target":[-0.46269,0,0.5425],"up_vector":[0,0,1],"field":[3.21335,1.80751],"resolution":[1920,1080]},
+{"name":"top","projection":"orthographic","position":[-0.46269,-0.00595,6.49314],"target":[-0.46269,0,0.5425],"up_vector":[0,1,0.001],"field":[3.21335,1.80751],"resolution":[1920,1080]},
+{"name":"rear","projection":"orthographic","position":[-6.41333,0,0.5425],"target":[-0.46269,0,0.5425],"up_vector":[0,0,1],"field":[2.0832,1.1718],"resolution":[1920,1080]},
+{"name":"front","projection":"orthographic","position":[5.48795,0,0.5425],"target":[-0.46269,0,0.5425],"up_vector":[0,0,1],"field":[2.0832,1.1718],"resolution":[1920,1080]},
+{"name":"iso1","projection":"orthographic","position":[2.97292,3.4356,3.9781],"target":[-0.46269,0,0.5425],"up_vector":[-0.40825,-0.40825,0.8165],"field":[5.16574,2.90573],"resolution":[1920,1080]},
+{"name":"iso2","projection":"orthographic","position":[2.97292,3.4356,-2.8931],"target":[-0.46269,0,0.5425],"up_vector":[0.40825,0.40825,0.8165],"field":[5.16574,2.90573],"resolution":[1920,1080]},
+{"name":"iso3","projection":"orthographic","position":[-3.89829,3.4356,3.9781],"target":[-0.46269,0,0.5425],"up_vector":[0.40825,-0.40825,0.8165],"field":[5.16574,2.90573],"resolution":[1920,1080]},
+{"name":"iso4","projection":"orthographic","position":[-4.38887,3.33394,-2.43718],"target":[-0.464,-0.00218,0.54207],"up_vector":[-0.38147,0.32425,0.86564],"field":[5.14986,2.8968],"resolution":[1920,1080]},
+{"name":"zoom1","projection":"orthographic","position":[4.73131,3.4696,1.85843],"target":[0.13432,0.08613,0.17617],"up_vector":[-0.22768,-0.16758,0.95921],"field":[1.48912,0.83763],"resolution":[1920,1080]},
+{"name":"zoom2","projection":"orthographic","position":[-1.81817,4.03229,-3.93776],"target":[0.53602,0.36847,0.11741],"up_vector":[-0.36838,0.57331,0.73185],"field":[1.15996,0.65248],"resolution":[1920,1080]},
+{"name":"zoom3","projection":"orthographic","position":[-0.67235,0.28036,-5.40843],"target":[-0.67235,0.28631,0.54221],"up_vector":[0,-1,0.001],"field":[1.30552,0.73436],"resolution":[1920,1080]},
+{"name":"zoom4","projection":"orthographic","position":[-1.24975,0.07783,-5.40822],"target":[-1.24975,0.08378,0.54242],"up_vector":[0,-1,0.001],"field":[1.46673,0.82504],"resolution":[1920,1080]},
+{"name":"zoom5","projection":"orthographic","position":[-1.9054,5.28348,2.90065],"target":[-0.55365,0.17096,0.17208],"up_vector":[0.11721,-0.4433,0.88868],"field":[1.32613,0.74595],"resolution":[1920,1080]},
+{"name":"zoom6","projection":"orthographic","position":[2.16916,3.76985,4.84606],"target":[-0.75595,0.39002,0.91788],"up_vector":[-0.43199,-0.49915,0.75115],"field":[1.29056,0.72594],"resolution":[1920,1080]},
+{"name":"zoom7","projection":"orthographic","position":[3.65493,4.00243,3.30724],"target":[0.41756,-0.104,0.46703],"up_vector":[-0.2955,-0.37482,0.87874],"field":[1.69547,0.9537],"resolution":[1920,1080]},
+{"name":"zoom8","projection":"orthographic","position":[2.14701,4.6054,4.15423],"target":[-1.09036,0.49897,1.31402],"up_vector":[-0.2955,-0.37482,0.87874],"field":[1.21726,0.68471],"resolution":[1920,1080]},
+{"name":"zoom9","projection":"orthographic","position":[-5.63834,4.38639,-0.40893],"target":[-1.8751,-0.02252,0.93629],"up_vector":[-0.32061,0.01531,0.94709],"field":[1.27232,0.71568],"resolution":[1920,1080]},
+{"name":"zoom10","projection":"orthographic","position":[-1.10041,4.55268,4.92301],"target":[-0.75424,0.67919,0.41896],"up_vector":[0.06738,-0.7539,0.65353],"field":[1.03129,0.5801],"resolution":[1920,1080]},
+{"name":"zoom11","projection":"orthographic","position":[-6.48825,-0.06277,-2.19006],"target":[-1.48997,0.05,1.03712],"up_vector":[-0.54219,-0.01223,0.84017],"field":[1.06482,0.59896],"resolution":[1920,1080]}
+]}
