@@ -10,10 +10,11 @@ cameras: all                         # or a list: [iso1, bottom, zoom3]
 resolution: [1920, 1080]
 # How Fluent is launched for the pictures:
 #   hidden  hidden window (works from a terminal; from the Windows service Fluent exits)
-#   null    no window, null graphics driver (-gu -driver null): to try from the service;
-#           verified from a terminal on 20 Dec 2026 (E_V2, 100 images); `null` with or
-#           without quotes. The stage fails if an image is missing
-graphics: hidden
+#   null    no window, null graphics driver (-gu -driver null): works from the service too;
+#           verified from a terminal on 20 Dec 2026 (E_V2) and from the worker service on
+#           21 Dec 2026 (E_V2 and E_V3, 101 images each); `null` with or without quotes.
+#           The stage fails if an image is missing
+graphics: null
 background: white                    # white | black
 car_color: light gray                # solid car color in E3/E4
 
