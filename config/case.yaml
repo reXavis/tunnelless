@@ -12,7 +12,7 @@ geometry:
 # Domain and BOIs in multiples of L (car length = x_max - x_min of the global
 # bounding box of ALL the parts). Everything is measured from that bounding box:
 # front from x_max (nose), rear from x_min, side from y_max, top from z_max.
-# The ground is z_min (bottom face of RAD) and the symmetry y = 0
+# The ground is z_min (bottom face of RAD) and the symmetry y = 0.
 domain:
   upstream: 3.0
   downstream: 10.0
@@ -41,7 +41,7 @@ mesh:
   boundary_layer:
     method: last-ratio
     layers: 12
-    first_height: 1.65
+    first_height: 1.4
     transition_ratio: 0.272
     # On every car surface (not on ground, top, side or symmetry).
   volume: {fill: poly-hexcore, max: 64.0, min: 1.0}
