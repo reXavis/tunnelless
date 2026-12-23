@@ -38,10 +38,6 @@ The GUI only listens on `127.0.0.1`; the only exposed piece is Caddy.
    Manager stores the token for that account. Without it the change is saved and committed
    locally, the GUI reports that the push failed and the next `git pull` merges it.
 
-If SpaceClaim did not work in batch from a service (not verified, see [status.md](status.md)):
-remove the worker service and launch `scripts\worker.bat` with a scheduled task "at log on";
-GUI and Caddy stay as services.
-
 ## Runs from before the English version
 
 Runs computed before the project moved to English (Dec 2026, e.g. the E_V1 reference)

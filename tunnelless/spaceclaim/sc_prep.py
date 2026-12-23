@@ -6,7 +6,7 @@
 #   {"plan": ".../geometry_plan.json", "out": ".../geometry.scdocx", "log": ".../sc_log.txt",
 #    "report": ".../sc_report.json", "pmdb": ".../geometry.pmdb" (optional)}
 #
-# What it does (phase 0):
+# What it does:
 #   1. Opens the STEP and matches every body with a plan solid by position (bounding box
 #      center), so it does not depend on how SpaceClaim names the components.
 #   2. Creates the domain box (y >= 0, already cut by the symmetry) and the BOIs.

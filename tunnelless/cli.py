@@ -21,6 +21,7 @@ import logging
 import sys
 from pathlib import Path
 
+from . import __version__
 from .config import Config
 from .run import STAGES, Run, build_index
 
@@ -146,6 +147,7 @@ def cmd_user(args):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tunnelless", description="FSAE CFD automation")
     p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("--version", action="version", version=f"tunnelless {__version__}")
     # -v also after the subcommand (tunnelless check X.STEP -v, as in the README).
     # SUPPRESS: if not given in the subcommand, it does not override the global value.
     common = argparse.ArgumentParser(add_help=False)

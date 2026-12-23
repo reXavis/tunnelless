@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 275" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Side view of the domain and the refinement boxes">
+<rect width="1000" height="275" rx="10" fill="#17171a"/>
+<text x="24.0" y="32.0" text-anchor="start" fill="#f0f0f2" font-size="16" font-weight="600">Domain and refinement boxes, side view</text>
+<text x="976.0" y="32.0" text-anchor="end" fill="#8a8a92" font-size="13" >L = car length · drawn to scale</text>
+<g transform="translate(0,-72)">
+<rect x="66.0" y="163.2" width="868.0" height="86.8" fill="#1f2026" stroke="#6d6d78" stroke-width="1.5" />
+<rect x="221.0" y="212.8" width="341.0" height="37.2" fill="#4a90d9" stroke="#4a90d9" stroke-width="1.5" fill-opacity=".18"/>
+<rect x="245.8" y="219.0" width="74.4" height="31.0" fill="#f0a03c" stroke="#f0a03c" stroke-width="1.5" fill-opacity=".3"/>
+<path d="M252.0 245h8l8-9 14-3 5-8h9l7 7h11v-1z" fill="#c22a45"/><rect x="252.0" y="244" width="13" height="3" fill="#c22a45"/><rect x="304.0" y="225.2" width="10" height="6" fill="#c22a45"/><circle cx="270.0" cy="244.5" r="5.5" fill="#e8e8ec"/><circle cx="302.0" cy="244.5" r="5.5" fill="#e8e8ec"/>
+<path d="M66 250H934" stroke="#e8e8ec" stroke-width="2.5"/>
+<path d="M87.7 191.1h50m-9-5l9 5-9 5M87.7 215.9h50m-9-5l9 5-9 5" stroke="#7fb8f0" stroke-width="2" fill="none"/>
+<text x="112.7" y="181.8" text-anchor="middle" fill="#7fb8f0" font-size="15" font-style="italic">U</text>
+<text x="56.0" y="206.6" text-anchor="middle" fill="#c9c9cf" font-size="13" transform="rotate(-90 56 206.6)">inlet</text>
+<text x="952.0" y="206.6" text-anchor="middle" fill="#c9c9cf" font-size="13" transform="rotate(-90 952 206.6)">outlet, 0 Pa</text>
+<text x="500.0" y="154.2" text-anchor="middle" fill="#c9c9cf" font-size="13" >top and side: free slip</text>
+<text x="438.0" y="234.5" text-anchor="middle" fill="#8fc0f2" font-size="13" >wake box, 32 mm</text>
+<text x="283.0" y="205.4" text-anchor="middle" fill="#f5bd73" font-size="13" >near box, 16 mm</text>
+<text x="748.0" y="242.0" text-anchor="middle" fill="#c9c9cf" font-size="13" >ground moving at U</text>
+<path d="M66.0 267v10M252.0 267v10M66.0 272H252.0" stroke="#8a8a92" fill="none"/><text x="159.0" y="290.0" text-anchor="middle" fill="#a9a9b2" font-size="13" >3 L</text>
+<path d="M252.0 267v10M314.0 267v10M252.0 272H314.0" stroke="#8a8a92" fill="none"/><text x="283.0" y="290.0" text-anchor="middle" fill="#a9a9b2" font-size="13" >L</text>
+<path d="M314.0 267v10M562.0 267v10M314.0 272H562.0" stroke="#8a8a92" fill="none"/><text x="438.0" y="290.0" text-anchor="middle" fill="#a9a9b2" font-size="13" >4 L (wake box)</text>
+<path d="M314.0 303v10M934.0 303v10M314.0 308H934.0" stroke="#8a8a92" fill="none"/><text x="624.0" y="326.0" text-anchor="middle" fill="#a9a9b2" font-size="13" >10 L</text>
+<path d="M859.6 163.2V225.2M854.6 225.2h10" stroke="#8a8a92"/>
+<text x="867.6" y="197.3" text-anchor="start" fill="#a9a9b2" font-size="13" >1 L</text>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-"""MVP: validator, monitor, GUI core and worker in dry-run (no Ansys).
+"""Validator, monitor, GUI core and worker in dry-run (no Ansys).
 
 Uses a synthetic STEP (tests/make_step.py) with the team naming convention."""
 from pathlib import Path

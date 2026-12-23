@@ -29,7 +29,7 @@ def launch_solver(case: dict, workdir: Path, graphics: bool | str = False):
     "null" = no window and Fluent's null graphics driver (-gu -driver null). Added on 20 Dec
     2026 because with "hidden" Fluent exits ("Abnormal Exit") when launched from the
     Windows service (no desktop); from a terminal "hidden" works. "null" saves the pictures
-    (verified from a terminal with E_V2, 20 Dec 2026; not yet from the service)."""
+    from both (verified from the worker service with E_V2 and E_V3, 21 Dec 2026)."""
     import ansys.fluent.core as pyfluent
 
     from .fluent_utils import apply_ansys_root

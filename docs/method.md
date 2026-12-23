@@ -8,20 +8,9 @@ towards $-x$. Half car: symmetry at $y = 0$, $y \ge 0$ is kept.
 Everything is measured on the global bounding box of all the parts, with
 $L = x_{max} - x_{min}$ (values from `config/case.yaml`):
 
-```
-   z                          side view (y = const)
-   ^
-   |   +--------------------------------------------------------------+  z_max + 1L
-   |   |                    wake BOI (32 mm)                           |
-   |   |   +------------------------------------+                     |
-   |   |   |      +------------------+          |                     |
-   |   |   |      | near BOI 16 mm   |   car    |                     |
-   |   |   |      +------------------+          |                     |
-   +---+---+------------------------------------+---------------------+---> x
-  outlet   x_min-4L  x_min-0.1L       x_max+0.1L x_max+0.5L       inlet
-  x_min-10L                                                       x_max+3L
-  (enters at +x, leaves at -x; ground z = z_min moving at U)
-```
+![Side view of the domain and the refinement boxes](images/domain.svg)
+
+(The drawing has the nose on the left, so $x$ points to the left.)
 
 - Side from $y_{max}$ (outer face of the wheel), top from $z_{max}$.
 - Ground $z_{min}$ = bottom face of RAD.
@@ -74,3 +63,18 @@ group, $\bar{y}^+_G = \sum_i A_i \bar{y}^+_i / \sum_i A_i$, and facet maximum. F
 `tunnelless stages <run> --only results` computes it from the `.cas/.dat`.
 
 Outputs in `results/`: `results.json`, `forces_by_group.csv` and `monitors.png`.
+
+## Model limits
+
+Choices to keep in mind when reading the results:
+
+- **Wall functions**: in E_V1, $y^+$ was 15-90 on almost the whole car (~100 on the wheels), with a
+  first height of 1.65 mm. The default is now 1.4 mm.
+- **Fixed iterations**: the solve runs exactly `solver.iterations`, with no convergence criterion. In
+  E_V1 the forces settled around iteration 50, with ±2 N of oscillation in the total lift.
+- **Contact patch (RAD)** moves with the ground. The team's earlier simulations had it at rest, so floor
+  and wheel forces are not directly comparable with them.
+- **Chosen without a specification**: 1 % inlet intensity, viscosity ratio 10, and 8-16 mm curvature sizing
+  on the `PERCY` parts. The Q-criterion value (500, normalized) is only for display.
+- **Front balance** assumes the front axle at the STEP origin. It is not checked.
+- E_V1, the first reference, used `wall_omega_treatment: correlation`; the default is now `tabulated`.

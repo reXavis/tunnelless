@@ -1,6 +1,7 @@
 """Stage 4: post-processing in Fluent (post.yaml scenes x viewer cameras).
 
-Needs Fluent with graphics (ui_mode hidden_gui) to be able to save images.
+Needs a Fluent session able to save images: null graphics driver or hidden window (post.yaml
+`graphics`, see solve.launch_solver).
 Cameras: JSON exported from the 3D viewer (m, orthographic, field = width x height at the
 target). They are applied with /display/views/camera: projection, position, target,
 up-vector, field.

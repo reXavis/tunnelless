@@ -50,7 +50,7 @@ flow:
   velocity: 15.0               # m/s, inlet at +x, towards -x
   density: 1.225               # kg/m3 (Fluent default air)
   viscosity: 1.7894e-05        # Pa s
-  turbulent_intensity: 0.01    # at the inlet; chosen without a specification (docs/status.md)
+  turbulent_intensity: 0.01    # at the inlet; chosen without a specification (docs/method.md)
   turbulent_viscosity_ratio: 10
 
 walls:
