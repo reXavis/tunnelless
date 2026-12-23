@@ -84,6 +84,27 @@ def run_fluent_cleanup(folder: Path) -> None:
             f.unlink(missing_ok=True)
         except Exception as e:  # noqa: BLE001
             log.warning("Could not execute %s: %s", f, e)
+    kill_orphan_mpiexec()
+
+
+def kill_orphan_mpiexec() -> None:
+    """The cleanup-fluent script kills the fl_mpi nodes, the host and cortex but not the
+    mpiexec that launched the nodes: it stays alive with no parent (seen when cancelling a run
+    in mesh on 23 Dec 2026). Only Fluent's mpiexec whose parent no longer exists is killed:
+    the mpiexec of a live session always has its Fluent host as parent."""
+    import psutil
+
+    for p in psutil.process_iter(["pid", "name", "cmdline"]):
+        try:
+            if (p.info["name"] or "").lower() != "mpiexec.exe":
+                continue
+            if "fl_mpi" not in " ".join(p.info["cmdline"] or []).lower():
+                continue
+            if p.parent() is None:  # psutil checks creation time: a reused ppid is not a parent
+                p.kill()
+                log.info("Killed orphan Fluent mpiexec %d", p.pid)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
 
 
 def stages_processes(folder: Path | None = None) -> list:
