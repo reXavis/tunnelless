@@ -89,20 +89,21 @@ def run_fluent_cleanup(folder: Path) -> None:
 
 def kill_orphan_mpiexec() -> None:
     """The cleanup-fluent script kills the fl_mpi nodes, the host and cortex but not the
-    mpiexec that launched the nodes: it stays alive with no parent (seen when cancelling a run
-    in mesh on 23 Dec 2026). Only Fluent's mpiexec whose parent no longer exists is killed:
-    the mpiexec of a live session always has its Fluent host as parent."""
+    Intel MPI launcher: mpiexec and its hydra_pmi_proxy stay alive with no parent (seen when
+    cancelling runs in mesh on 23 Dec 2026; the proxy keeps the run's .trn open, so the run
+    folder cannot be deleted). Only Fluent's MPI processes whose parent no longer exists are
+    killed: in a live session mpiexec has its Fluent host as parent, and the proxy its mpiexec."""
     import psutil
 
-    for p in psutil.process_iter(["pid", "name", "cmdline"]):
+    for p in psutil.process_iter(["pid", "name", "cmdline", "exe"]):
         try:
-            if (p.info["name"] or "").lower() != "mpiexec.exe":
-                continue
-            if "fl_mpi" not in " ".join(p.info["cmdline"] or []).lower():
+            name = (p.info["name"] or "").lower()
+            text = " ".join([p.info["exe"] or ""] + (p.info["cmdline"] or [])).lower()
+            if name not in ("mpiexec.exe", "hydra_pmi_proxy.exe") or "fluent" not in text:
                 continue
             if p.parent() is None:  # psutil checks creation time: a reused ppid is not a parent
                 p.kill()
-                log.info("Killed orphan Fluent mpiexec %d", p.pid)
+                log.info("Killed orphan Fluent %s %d", name, p.pid)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
 
