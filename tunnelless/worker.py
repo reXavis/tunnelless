@@ -92,20 +92,28 @@ def kill_orphan_mpiexec() -> None:
     Intel MPI launcher: mpiexec and its hydra_pmi_proxy stay alive with no parent (seen when
     cancelling runs in mesh on 23 Dec 2026; the proxy keeps the run's .trn open, so the run
     folder cannot be deleted). Only Fluent's MPI processes whose parent no longer exists are
-    killed: in a live session mpiexec has its Fluent host as parent, and the proxy its mpiexec."""
+    killed: in a live session mpiexec has its Fluent host as parent, and the proxy its mpiexec.
+
+    Killing an orphan mpiexec orphans its proxy, so the search repeats until nothing is left."""
     import psutil
 
-    for p in psutil.process_iter(["pid", "name", "cmdline", "exe"]):
-        try:
-            name = (p.info["name"] or "").lower()
-            text = " ".join([p.info["exe"] or ""] + (p.info["cmdline"] or [])).lower()
-            if name not in ("mpiexec.exe", "hydra_pmi_proxy.exe") or "fluent" not in text:
-                continue
-            if p.parent() is None:  # psutil checks creation time: a reused ppid is not a parent
-                p.kill()
-                log.info("Killed orphan Fluent %s %d", name, p.pid)
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
+    for _ in range(5):
+        killed = []
+        for p in psutil.process_iter(["pid", "name", "cmdline", "exe"]):
+            try:
+                name = (p.info["name"] or "").lower()
+                text = " ".join([p.info["exe"] or ""] + (p.info["cmdline"] or [])).lower()
+                if name not in ("mpiexec.exe", "hydra_pmi_proxy.exe") or "fluent" not in text:
+                    continue
+                if p.parent() is None:  # psutil checks creation time: a reused ppid is not a parent
+                    p.kill()
+                    killed.append(p)
+                    log.info("Killed orphan Fluent %s %d", name, p.pid)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        if not killed:
+            return
+        psutil.wait_procs(killed, timeout=5)
 
 
 def stages_processes(folder: Path | None = None) -> list:
